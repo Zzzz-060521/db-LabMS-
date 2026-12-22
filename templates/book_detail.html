@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}{{ book.title }} · 智能图书馆{% endblock %}
+{% block content %}
+<a class="back" href="{{ url_for('books') }}">← 返回列表</a>
+
+<div class="detail">
+  <div class="detail-main">
+    <span class="chip">{{ book.category }}</span>
+    <h1>{{ book.title }}</h1>
+    <p class="meta">
+      {{ book.authors or '佚名' }}
+      {% if book.publisher %} · {{ book.publisher }}{% endif %}
+      {% if book.pub_year %} · {{ book.pub_year }}{% endif %}
+      {% if book.isbn %} · ISBN {{ book.isbn }}{% endif %}
+    </p>
+    <p class="intro">{{ book.intro }}</p>
+    <table class="kv">
+      <tr><th>馆藏位置</th><td>{{ book.location or '—' }}</td><th>定价</th><td>{{ book.price }} 元</td></tr>
+      <tr><th>馆藏数量</th><td>{{ book.total_copies }} 册</td><th>可借数量</th><td>
+        {% if book.avail_copies > 0 %}<span class="badge ok">{{ book.avail_copies }} 册可借</span>
+        {% else %}<span class="badge no">已借完</span>{% endif %}</td></tr>
+      <tr><th>借阅期限</th><td>{{ LOAN_DAYS }} 天</td><th>逾期罚金</th><td>{{ FINE_PER_DAY }} 元/天</td></tr>
+    </table>
+  </div>
+
+  <aside class="detail-side">
+    <h3>操作</h3>
+    {% if not user %}
+      <p class="muted">请先登录</p>
+    {% elif my_borrow %}
+      <p class="muted">你正在借阅这本书，到期 {{ my_borrow.due_date }}</p>
+      {% if my_borrow.overdue_days %}
+        <p class="badge no">已逾期 {{ my_borrow.overdue_days }} 天</p>
+      {% endif %}
+      <form method="post" action="{{ url_for('do_return', borrow_id=my_borrow.id) }}">
+        <button class="primary">归还</button>
+      </form>
+      <form method="post" action="{{ url_for('do_renew', borrow_id=my_borrow.id) }}">
+        <button>续借（剩余 {{ MAX_RENEW - my_borrow.renew_count }} 次）</button>
+      </form>
+      <form method="post" action="{{ url_for('do_lost', borrow_id=my_borrow.id) }}"
+            onsubmit="return confirm('登记丢失后需按定价赔偿，确认？')">
+        <button class="danger">登记丢失</button>
+      </form>
+    {% elif book.avail_copies > 0 %}
+      <form method="post" action="{{ url_for('do_borrow', book_id=book.id) }}">
+        <button class="primary">借阅这本书</button>
+      </form>
+    {% else %}
+      <button disabled>已全部借出</button>
+      <p class="muted">可等归还后再借，或看看下面的相似图书。</p>
+    {% endif %}
+    {% if user and user.role == 'admin' %}
+      <hr>
+      <a class="btn" href="{{ url_for('admin_book_edit', book_id=book.id) }}">编辑图书信息</a>
+    {% endif %}
+  </aside>
+</div>
+
+{% if similar %}
+<h2 class="sect">相似图书推荐 <span class="muted">（向量检索，同一套语义索引）</span></h2>
+<div class="grid">
+  {% for s in similar %}
+  <article class="card small">
+    <div class="cardtop"><span class="chip">{{ s.category }}</span>
+      <span class="score">相似度 {{ '%.3f'|format(s.score) }}</span></div>
+    <h3><a href="{{ url_for('book_detail', book_id=s.id) }}">{{ s.title }}</a></h3>
+    <p class="meta">{% if s.avail_copies > 0 %}<span class="badge ok">可借</span>
+      {% else %}<span class="badge no">已借完</span>{% endif %}</p>
+  </article>
+  {% endfor %}
+</div>
+{% endif %}
+{% endblock %}

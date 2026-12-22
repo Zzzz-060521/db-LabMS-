@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}读者管理 · 智能图书馆{% endblock %}
+{% block content %}
+<h1>读者管理</h1>
+
+<form class="filters" method="get" action="{{ url_for('admin_readers') }}">
+  <input name="q" value="{{ request.args.get('q','') }}" placeholder="按学号或姓名搜索">
+  <button type="submit">搜索</button>
+</form>
+
+<table class="table">
+  <thead>
+    <tr><th>#</th><th>学号/工号</th><th>姓名</th><th>角色</th><th>类型</th>
+        <th>上限</th><th>在借</th><th>状态</th><th>操作</th></tr>
+  </thead>
+  <tbody>
+  {% for r in readers %}
+    <tr>
+      <td>{{ r.id }}</td><td>{{ r.card_no }}</td><td>{{ r.name }}</td>
+      <td>{{ '管理员' if r.role == 'admin' else '读者' }}</td>
+      <td>{{ '教师' if r.type == 'teacher' else '学生' }}</td>
+      <td>{{ r.max_borrow }}</td>
+      <td>{{ r.active_count }}</td>
+      <td>{% if r.status == 'active' %}<span class="badge ok">正常</span>
+          {% else %}<span class="badge no">已冻结</span>{% endif %}</td>
+      <td>
+        <form method="post" action="{{ url_for('admin_reader_status', reader_id=r.id) }}">
+          {% if r.status == 'active' %}
+            <input type="hidden" name="status" value="frozen">
+            <button class="small danger">冻结</button>
+          {% else %}
+            <input type="hidden" name="status" value="active">
+            <button class="small">解冻</button>
+          {% endif %}
+        </form>
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+
+<h2 class="sect">新增读者</h2>
+<form class="formgrid card" method="post" action="{{ url_for('admin_reader_new') }}">
+  <label>学号/工号<input name="card_no" required></label>
+  <label>姓名<input name="name" required></label>
+  <label>初始密码<input name="password" value="123456"></label>
+  <label>角色
+    <select name="role"><option value="reader">读者</option><option value="admin">管理员</option></select>
+  </label>
+  <label>类型
+    <select name="type"><option value="student">学生</option><option value="teacher">教师</option></select>
+  </label>
+  <label>借阅上限<input name="max_borrow" type="number" value="5" min="1"></label>
+  <div><button class="primary">创建</button></div>
+</form>
+{% endblock %}

@@ -1,0 +1,115 @@
+{
+  "env": {
+    "python": "3.13.3",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "machine": "AMD64",
+    "pyseekdb": "1.4.1",
+    "pylibseekdb": "installed",
+    "embedding_dim": 1024
+  },
+  "steps": [
+    {
+      "no": 0,
+      "name": "环境自检",
+      "detail": "Python 3.13.3，pyseekdb 1.4.1，pylibseekdb 已安装",
+      "ok": true
+    },
+    {
+      "no": 1,
+      "name": "创建嵌入式实例",
+      "detail": "数据目录 out/lab0_store，耗时 0.0s",
+      "ok": true
+    },
+    {
+      "no": 2,
+      "name": "创建集合",
+      "detail": "docs（维度 1024，距离 cosine，sync_mode=immediate）",
+      "ok": true
+    },
+    {
+      "no": 3,
+      "name": "增（写入 5 条）",
+      "detail": "add() 完成，count() = 5",
+      "ok": true
+    },
+    {
+      "no": 4,
+      "name": "查（按 id 取）",
+      "detail": "取回 2 条：['人工智能正在改变城市治理的方式', '明朝万历年间的政治制度与官僚体系']",
+      "ok": true
+    },
+    {
+      "no": 5,
+      "name": "改（upsert 覆盖 d1）",
+      "detail": "d1 文本已更新为：['人工智能与机器人共同参与城市治理']",
+      "ok": true
+    },
+    {
+      "no": 6,
+      "name": "删（删除 d4）",
+      "detail": "count() 由 5 变为 4，符合预期",
+      "ok": true
+    },
+    {
+      "no": 7,
+      "name": "简单向量检索",
+      "detail": "Top-3 命中 3 条，首条为 d1",
+      "ok": true
+    },
+    {
+      "no": 8,
+      "name": "常见坑复现",
+      "detail": "1/2 个坑成功复现",
+      "ok": true
+    }
+  ],
+  "search": {
+    "query": "人工智能如何参与城市治理？",
+    "top": [
+      {
+        "id": "d1",
+        "text": "人工智能与机器人共同参与城市治理",
+        "distance": 0.3098,
+        "similarity": 0.6902
+      },
+      {
+        "id": "d2",
+        "text": "深度学习需要大量标注数据和算力",
+        "distance": 1.0,
+        "similarity": 0.0
+      },
+      {
+        "id": "d3",
+        "text": "明朝万历年间的政治制度与官僚体系",
+        "distance": 1.0,
+        "similarity": 0.0
+      }
+    ]
+  },
+  "pitfalls": [
+    {
+      "name": "索引默认异步（sync_mode=async）",
+      "symptom": "写入成功但立即查询返回空结果（ids 为 [[]]）",
+      "reason": "HNSW 索引默认异步同步，写入后索引尚未构建完成",
+      "fix": "建集合时指定 sync_mode='immediate'，或查询前调用 refresh_index()",
+      "reproduced": true
+    },
+    {
+      "name": "默认向量函数（不传 embedding_function）",
+      "symptom": "ValueError: Configuration dimension (1024) doesn't match embedding function dimension (384). Please update configuration to use dime",
+      "reason": "不传 embedding_function 时会加载 DefaultEmbeddingFunction（依赖 MNN，默认 384 维）",
+      "fix": "向量自行计算时显式传 embedding_function=None",
+      "reproduced": false
+    }
+  ],
+  "summary": {
+    "ok": true,
+    "elapsed": 3.0,
+    "collections": [
+      "docs",
+      "async_demo",
+      "default_ef_demo"
+    ],
+    "final_count": 4
+  }
+}

@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}图书列表 · 智能图书馆{% endblock %}
+{% block content %}
+<div class="pagehead">
+  <h1>{% if admin_view %}图书管理{% else %}馆藏图书{% endif %}</h1>
+  {% if admin_view %}<a class="btn primary" href="{{ url_for('admin_book_new') }}">+ 新增图书</a>{% endif %}
+</div>
+
+<form class="filters" method="get" action="{{ url_for('admin_books' if admin_view else 'books') }}">
+  <input name="q" value="{{ q }}" placeholder="按书名 / 简介 / ISBN 关键词筛选（结构化查询）">
+  <select name="category">
+    <option value="">全部类别</option>
+    {% for c in categories %}
+      <option value="{{ c.id }}" {% if cat == c.id %}selected{% endif %}>{{ c.name }}</option>
+    {% endfor %}
+  </select>
+  <label class="chk"><input type="checkbox" name="avail" value="1" {% if only_avail %}checked{% endif %}> 只看可借</label>
+  <select name="sort">
+    <option value="title" {% if sort=='title' %}selected{% endif %}>按书名</option>
+    <option value="new" {% if sort=='new' %}selected{% endif %}>最新入库</option>
+    <option value="avail" {% if sort=='avail' %}selected{% endif %}>可借最多</option>
+  </select>
+  <button type="submit">筛选</button>
+  <a class="reset" href="{{ url_for('admin_books' if admin_view else 'books') }}">重置</a>
+</form>
+
+<div class="grid">
+  {% for b in books %}
+  <article class="card">
+    <div class="cardtop">
+      <span class="chip">{{ b.category }}</span>
+      {% if b.avail_copies > 0 %}
+        <span class="badge ok">可借 {{ b.avail_copies }}/{{ b.total_copies }}</span>
+      {% else %}
+        <span class="badge no">已借完</span>
+      {% endif %}
+    </div>
+    <h3><a href="{{ url_for('book_detail', book_id=b.id) }}">{{ b.title }}</a></h3>
+    <p class="meta">{{ b.authors or '佚名' }}{% if b.pub_year %} · {{ b.pub_year }}{% endif %}</p>
+    <p class="intro">{{ (b.intro or '')[:70] }}{% if (b.intro or '')|length > 70 %}…{% endif %}</p>
+    <div class="cardfoot">
+      <span class="loc">{{ b.location or '' }}</span>
+      <span class="actions">
+        {% if b.avail_copies > 0 and not admin_view %}
+        <form method="post" action="{{ url_for('do_borrow', book_id=b.id) }}">
+          <button class="primary small">借阅</button>
+        </form>
+        {% endif %}
+        {% if admin_view %}
+          <a class="btn small" href="{{ url_for('admin_book_edit', book_id=b.id) }}">编辑</a>
+          <form method="post" action="{{ url_for('admin_book_delete', book_id=b.id) }}"
+                onsubmit="return confirm('确认删除《{{ b.title }}》？')">
+            <button class="danger small">删除</button>
+          </form>
+        {% endif %}
+      </span>
+    </div>
+  </article>
+  {% else %}
+  <p class="empty">没有符合条件的图书。</p>
+  {% endfor %}
+</div>
+{% endblock %}

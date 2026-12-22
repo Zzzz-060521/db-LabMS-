@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}借阅记录 · 智能图书馆{% endblock %}
+{% block content %}
+<h1>{% if scope == 'mine' %}我的借阅{% else %}全部借阅记录{% endif %}</h1>
+
+<table class="table">
+  <thead>
+    <tr>
+      <th>#</th><th>图书</th>{% if scope != 'mine' %}<th>读者</th>{% endif %}
+      <th>借出</th><th>应还</th><th>状态</th><th>逾期</th><th>罚金</th><th>操作</th>
+    </tr>
+  </thead>
+  <tbody>
+  {% for b in borrows %}
+    <tr class="{% if b.status == 'borrowed' and b.overdue_days %}row-overdue{% endif %}">
+      <td>{{ b.id }}</td>
+      <td><a href="{{ url_for('book_detail', book_id=b.book_id) }}">{{ b.title }}</a></td>
+      {% if scope != 'mine' %}<td>{{ b.reader_name }}<br><span class="muted">{{ b.card_no }}</span></td>{% endif %}
+      <td>{{ b.borrow_date }}</td>
+      <td>{{ b.due_date }}</td>
+      <td>
+        {% if b.status == 'borrowed' %}<span class="badge warn">在借</span>
+        {% elif b.status == 'returned' %}<span class="badge ok">已还</span>
+        {% else %}<span class="badge no">丢失</span>{% endif %}
+      </td>
+      <td>{% if b.overdue_days %}<span class="badge no">{{ b.overdue_days }} 天</span>{% else %}—{% endif %}</td>
+      <td>{{ '%.2f'|format(b.fine if b.status == 'returned' else b.estimated_fine) }}</td>
+      <td class="ops">
+        {% if b.status == 'borrowed' %}
+          <form method="post" action="{{ url_for('do_return', borrow_id=b.id) }}">
+            <button class="small primary">归还</button></form>
+          <form method="post" action="{{ url_for('do_renew', borrow_id=b.id) }}">
+            <button class="small">续借</button></form>
+          <form method="post" action="{{ url_for('do_lost', borrow_id=b.id) }}"
+                onsubmit="return confirm('确认登记丢失？')">
+            <button class="small danger">丢失</button></form>
+        {% else %}—{% endif %}
+      </td>
+    </tr>
+  {% else %}
+    <tr><td colspan="9" class="empty">暂无记录</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

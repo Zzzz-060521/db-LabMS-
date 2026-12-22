@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+lib.db
+lib.db-wal
+lib.db-shm
+test_lib.db*
+.secret
+.deps/
+seekdb_store/
+seekdb_check_store/
+_shots/
+labs/out/lab0_store/
+labs/out/lab3_store/
+library-seekdb-portable.zip

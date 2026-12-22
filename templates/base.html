@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}智能图书馆管理系统{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="{{ url_for('books') }}">📚 智能图书馆</a>
+  {% if user %}
+  <form class="navsearch" action="{{ url_for('semantic_search') }}" method="get">
+    <input name="q" value="{{ request.args.get('q','') }}"
+           placeholder="用一句话找书，如：推荐有关人工智能与未来社会的科幻小说">
+    <button type="submit">语义搜索</button>
+  </form>
+  <nav class="userbox">
+    <a href="{{ url_for('books') }}">图书</a>
+    <a href="{{ url_for('my_borrows') }}">我的借阅</a>
+    {% if user.role == 'admin' %}
+      <a href="{{ url_for('admin_books') }}">管理图书</a>
+      <a href="{{ url_for('admin_readers') }}">读者</a>
+      <a href="{{ url_for('admin_borrows') }}">全部借阅</a>
+      <a href="{{ url_for('admin_stats') }}">统计</a>
+    {% endif %}
+    <span class="who">{{ user.name }}{% if user.role == 'admin' %}（管理员）{% endif %}</span>
+    <form action="{{ url_for('logout') }}" method="post" style="display:inline">
+      <button class="link">退出</button>
+    </form>
+  </nav>
+  {% endif %}
+</header>
+
+{% with msgs = get_flashed_messages(with_categories=true) %}
+  {% if msgs %}
+  <div class="flashwrap">
+    {% for cat, msg in msgs %}<div class="flash {{ cat }}">{{ msg }}</div>{% endfor %}
+  </div>
+  {% endif %}
+{% endwith %}
+
+<main class="wrap">
+  {% block content %}{% endblock %}
+</main>
+<footer class="foot">数据库课程综合应用 · Flask + SQLite + SeekDB 向量检索</footer>
+</body>
+</html>

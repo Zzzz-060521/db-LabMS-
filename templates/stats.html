@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}统计 · 智能图书馆{% endblock %}
+{% block content %}
+<h1>借阅统计与逾期情况</h1>
+
+<div class="kpis">
+  <div class="kpi"><b>{{ s.summary.books }}</b><span>图书种数</span></div>
+  <div class="kpi"><b>{{ s.summary.copies }}</b><span>馆藏册数</span></div>
+  <div class="kpi"><b>{{ s.summary.readers }}</b><span>读者数</span></div>
+  <div class="kpi"><b>{{ s.summary.borrowed }}</b><span>在借</span></div>
+  <div class="kpi danger"><b>{{ s.summary.overdue }}</b><span>逾期</span></div>
+</div>
+
+<div class="twocol">
+  <section>
+    <h2 class="sect">热门图书 Top 8</h2>
+    <table class="table">
+      <thead><tr><th>#</th><th>图书</th><th>借阅次数</th></tr></thead>
+      <tbody>
+      {% for b in s.hot_books %}
+        <tr><td>{{ loop.index }}</td>
+            <td><a href="{{ url_for('book_detail', book_id=b.id) }}">{{ b.title }}</a></td>
+            <td>{{ b.times }}</td></tr>
+      {% else %}<tr><td colspan="3" class="empty">暂无数据</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2 class="sect">类别分布</h2>
+    <table class="table">
+      <thead><tr><th>类别</th><th>种类</th><th>册数</th></tr></thead>
+      <tbody>
+      {% for c in s.by_category %}
+        <tr><td>{{ c.category }}</td><td>{{ c.books }}</td><td>{{ c.copies }}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </section>
+</div>
+
+<h2 class="sect">逾期未还</h2>
+<table class="table">
+  <thead><tr><th>记录</th><th>图书</th><th>读者</th><th>应还日期</th><th>逾期天数</th></tr></thead>
+  <tbody>
+  {% for o in s.overdue_list %}
+    <tr class="row-overdue">
+      <td>{{ o.id }}</td><td>{{ o.title }}</td><td>{{ o.reader_name }}</td>
+      <td>{{ o.due_date }}</td><td><span class="badge no">{{ o.overdue_days }} 天</span></td>
+    </tr>
+  {% else %}
+    <tr><td colspan="5" class="empty">没有逾期记录 🎉</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

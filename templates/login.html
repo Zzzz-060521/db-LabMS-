@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}登录 · 智能图书馆{% endblock %}
+{% block content %}
+<div class="loginbox">
+  <h1>智能图书馆管理系统</h1>
+  <p class="muted">数据库课程综合应用 · 图书借阅 + 语义找书</p>
+  <form method="post" action="{{ url_for('login', next=request.args.get('next')) }}">
+    <label>学号 / 工号
+      <input name="card_no" value="{{ card_no }}" required autofocus>
+    </label>
+    <label>密码
+      <input name="password" type="password" required>
+    </label>
+    <button class="primary" type="submit">登 录</button>
+  </form>
+  <div class="hint">
+    <b>演示账号</b><br>
+    管理员 <code>admin / admin123</code><br>
+    学生 <code>2023000001 / 123456</code><br>
+    学生 <code>2023000003 / 123456</code>（含逾期记录）
+  </div>
+</div>
+{% endblock %}

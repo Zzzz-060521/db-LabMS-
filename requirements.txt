@@ -1,0 +1,22 @@
+# 智能图书馆管理系统 · 依赖清单
+# 已实测通过的组合：Windows 10/11 x64 + Python 3.13.3 + 下列版本
+# 需要 Python 3.11 ~ 3.13（pylibseekdb 只提供到 cp312-abi3 轮子，3.14 暂不保证）
+#
+# 安装（国内建议走镜像）：
+#   python -m venv .venv
+#   .venv\Scripts\pip install -r requirements.txt -i https://pypi.tuna.tsinghua.edu.cn/simple
+
+# ---- Web 层 ----
+Flask>=3.0,<4
+Jinja2>=3.1
+Werkzeug>=3.0
+
+# ---- 向量检索 ----
+# numpy 可选：没有时 search.py 会退化为纯 Python 余弦（更慢但能跑）
+numpy>=1.26,<3
+pyseekdb>=1.4,<2
+
+# pylibseekdb 必须显式写出来：pyseekdb 的依赖标记排除了 Windows，
+# 不写这一行 Windows 上装完仍是"嵌入式不可用"，只能降级。
+# 没有它系统照样能用（自动降级），但要看到 seekdb 后端就必须装。
+pylibseekdb>=1.4,<2

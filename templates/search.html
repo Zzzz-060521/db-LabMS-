@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}语义搜索 · 智能图书馆{% endblock %}
+{% block content %}
+<h1>语义找书</h1>
+<p class="muted">
+  向量检索后端：<b>{{ backend }}</b>
+  {% if backend == 'sqlite' %}（SeekDB 未启用，已自动降级为本地余弦检索）{% endif %}
+  · 结果已结合馆藏状态，可直接看到是否可借。
+</p>
+
+<form class="filters" method="get" action="{{ url_for('semantic_search') }}">
+  <input name="q" value="{{ q }}" placeholder="例如：推荐有关人工智能与未来社会的科幻小说">
+  <select name="category">
+    <option value="">全部类别</option>
+    {% for c in categories %}
+      <option value="{{ c.id }}" {% if cat == c.id %}selected{% endif %}>{{ c.name }}</option>
+    {% endfor %}
+  </select>
+  <label class="chk"><input type="checkbox" name="avail" value="1" {% if only_avail %}checked{% endif %}> 只看可借</label>
+  <button type="submit" class="primary">搜索</button>
+</form>
+
+<p class="examples">试试：
+  {% for e in ["推荐有关人工智能与未来社会的科幻小说", "想了解明朝的政治制度", "用 Python 学编程", "宇宙和时间相关的科普书"] %}
+    <a href="{{ url_for('semantic_search', q=e) }}">{{ e }}</a>{% if not loop.last %} · {% endif %}
+  {% endfor %}
+</p>
+
+{% if q %}
+  <h2 class="sect">「{{ q }}」的检索结果 <span class="muted">（{{ results|length }} 条）</span></h2>
+  {% if results %}
+  <ol class="rank">
+    {% for b in results %}
+    <li class="rankrow">
+      <div class="rankmain">
+        <span class="scorebar"><span style="width: {{ (b.score * 100)|round(1) }}%"></span></span>
+        <a class="rank-title" href="{{ url_for('book_detail', book_id=b.id) }}">{{ b.title }}</a>
+        <span class="chip">{{ b.category }}</span>
+        {% if b.avail_copies > 0 %}
+          <span class="badge ok">可借 {{ b.avail_copies }}</span>
+        {% else %}
+          <span class="badge no">已借完</span>
+        {% endif %}
+        <span class="score">相似度 {{ '%.3f'|format(b.score) }}</span>
+      </div>
+      <p class="intro">{{ (b.intro or '')[:90] }}…</p>
+    </li>
+    {% endfor %}
+  </ol>
+  {% else %}
+  <p class="empty">没有检索到相关图书，换个说法试试。</p>
+  {% endif %}
+{% endif %}
+{% endblock %}
